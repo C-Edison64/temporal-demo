@@ -1,0 +1,8 @@
+services:
+  temporal:
+    image: temporalio/temporal:latest
+    container_name: temporal-demo-dev
+    command: ["server", "start-dev", "--ip", "0.0.0.0", "--namespace", "default"]
+    ports:
+      - "7233:7233"
+      - "8233:8233"

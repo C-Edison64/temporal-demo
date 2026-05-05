@@ -15,6 +15,41 @@ python -m pip install -r requirements.txt
 
 Docker Desktop is required for the local Temporal server. In Codex, Docker commands may need approval because the sandbox cannot access the Docker daemon pipe directly.
 
+Copy `.env.example` to `.env` if you want to override defaults.
+
+## Run The Demo
+
+Start Temporal:
+
+```powershell
+.\scripts\start_temporal.ps1
+```
+
+Start the worker:
+
+```powershell
+.\scripts\start_worker.ps1
+```
+
+Start the API and UI:
+
+```powershell
+.\scripts\start_api.ps1
+```
+
+Open:
+
+- Demo UI: http://127.0.0.1:8000
+- Temporal Web: http://localhost:8233
+
+You can also start the full local stack in the background:
+
+```powershell
+.\scripts\start_demo.ps1
+```
+
+Logs are written to `logs/`.
+
 ## Current Tooling
 
 - Git branch: `main`
@@ -23,13 +58,21 @@ Docker Desktop is required for the local Temporal server. In Codex, Docker comma
 - Backend dependencies: Temporal Python SDK, FastAPI, Uvicorn, Pydantic
 - Test/lint tools: pytest, ruff
 
-## Next Build Step
+## Demo Flow
 
-Scaffold the app:
+The first vertical slice shows:
 
-- `app/workflows.py`: lead qualification workflow
-- `app/activities.py`: enrichment, scoring, recommendations, routing
-- `app/worker.py`: Temporal worker
-- `app/api.py`: FastAPI endpoints
-- `docker-compose.yml`: local Temporal server
-- `tests/`: focused workflow and scoring tests
+- A lead intake form starts a Temporal Workflow.
+- Enrichment intentionally fails twice, then succeeds through Temporal retries.
+- The workflow scores the lead, recommends resources, and routes the next action.
+- The workflow waits for a human/product Signal.
+- Signal buttons simulate developer reply, tutorial completion, Cloud signup, booked meeting, or not fit.
+- The status page queries live workflow state.
+- Temporal Web shows the durable execution history.
+
+## Quality Checks
+
+```powershell
+.\.venv\Scripts\python.exe -m ruff check app tests
+.\.venv\Scripts\python.exe -m pytest
+```

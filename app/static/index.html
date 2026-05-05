@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Temporal Lead Concierge</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #f6f7f9;
+        color: #111827;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      header {
+        background: #15181e;
+        color: #ffffff;
+        padding: 18px 28px;
+      }
+
+      h1 {
+        font-size: 24px;
+        line-height: 1.2;
+        margin: 0;
+      }
+
+      h2 {
+        font-size: 16px;
+        margin: 0 0 14px;
+      }
+
+      main {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+        padding: 20px;
+      }
+
+      section {
+        background: #ffffff;
+        border: 1px solid #d8dee8;
+        border-radius: 8px;
+        padding: 18px;
+      }
+
+      label {
+        display: grid;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 650;
+        margin-bottom: 12px;
+      }
+
+      input,
+      textarea,
+      select {
+        border: 1px solid #c8d0dc;
+        border-radius: 6px;
+        font: inherit;
+        padding: 9px 10px;
+      }
+
+      textarea {
+        min-height: 92px;
+        resize: vertical;
+      }
+
+      .row {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .check {
+        align-items: center;
+        display: flex;
+        gap: 8px;
+        font-weight: 600;
+      }
+
+      .check input {
+        inline-size: 18px;
+        block-size: 18px;
+      }
+
+      button {
+        background: #1769e0;
+        border: 0;
+        border-radius: 6px;
+        color: #ffffff;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 700;
+        padding: 10px 12px;
+      }
+
+      button.secondary {
+        background: #374151;
+      }
+
+      button.danger {
+        background: #b42318;
+      }
+
+      button:disabled {
+        background: #8c97a8;
+        cursor: not-allowed;
+      }
+
+      .signals {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .status-grid {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(4, minmax(120px, 1fr));
+        margin-bottom: 16px;
+      }
+
+      .metric {
+        border: 1px solid #d8dee8;
+        border-radius: 8px;
+        padding: 12px;
+      }
+
+      .metric span {
+        color: #5b6575;
+        display: block;
+        font-size: 12px;
+        margin-bottom: 6px;
+      }
+
+      .metric strong {
+        display: block;
+        font-size: 18px;
+        overflow-wrap: anywhere;
+      }
+
+      .split {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+
+      ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+
+      li {
+        margin-bottom: 8px;
+      }
+
+      pre {
+        background: #111827;
+        border-radius: 8px;
+        color: #e5e7eb;
+        font-size: 12px;
+        line-height: 1.45;
+        margin: 16px 0 0;
+        max-height: 360px;
+        overflow: auto;
+        padding: 14px;
+      }
+
+      a {
+        color: #1769e0;
+        font-weight: 700;
+      }
+
+      @media (max-width: 920px) {
+        main,
+        .split,
+        .status-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Temporal Lead Concierge</h1>
+    </header>
+    <main>
+      <section>
+        <h2>Lead Intake</h2>
+        <form id="lead-form">
+          <label>
+            Name
+            <input name="name" value="Avery Developer" />
+          </label>
+          <label>
+            Email
+            <input name="email" value="avery@example.dev" />
+          </label>
+          <label>
+            Company
+            <input name="company" value="Example Systems" />
+          </label>
+          <label>
+            Role
+            <input name="role" value="Platform Engineer" />
+          </label>
+          <label>
+            Use case
+            <textarea name="use_case">Replace fragile queue retries with durable Python workflows</textarea>
+          </label>
+          <div class="row">
+            <label>
+              Urgency
+              <select name="urgency">
+                <option>low</option>
+                <option selected>medium</option>
+                <option>high</option>
+              </select>
+            </label>
+            <label>
+              Team size
+              <input name="team_size" type="number" min="1" value="12" />
+            </label>
+          </div>
+          <div class="row">
+            <label>
+              API activity
+              <input name="api_activity_count" type="number" min="0" value="3" />
+            </label>
+            <label>
+              Follow-up seconds
+              <input name="follow_up_delay_seconds" type="number" min="5" value="20" />
+            </label>
+          </div>
+          <label class="check">
+            <input name="cloud_interest" type="checkbox" checked />
+            Cloud interest
+          </label>
+          <label class="check">
+            <input name="tutorial_completed" type="checkbox" />
+            Tutorial completed
+          </label>
+          <label class="check">
+            <input name="force_flaky_enrichment" type="checkbox" checked />
+            Flaky enrichment retry demo
+          </label>
+          <button type="submit">Start Workflow</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>Status</h2>
+        <div class="signals">
+          <button class="secondary" data-signal="developer_replied">Developer Replied</button>
+          <button class="secondary" data-signal="tutorial_completed">Tutorial Completed</button>
+          <button class="secondary" data-signal="cloud_signup">Cloud Signup</button>
+          <button class="secondary" data-signal="booked_meeting">Booked Meeting</button>
+          <button class="danger" data-signal="not_fit">Not Fit</button>
+        </div>
+        <div class="status-grid">
+          <div class="metric">
+            <span>Workflow</span>
+            <strong id="workflow-id">none</strong>
+          </div>
+          <div class="metric">
+            <span>Status</span>
+            <strong id="status">idle</strong>
+          </div>
+          <div class="metric">
+            <span>Stage</span>
+            <strong id="stage">idle</strong>
+          </div>
+          <div class="metric">
+            <span>Score</span>
+            <strong id="score">0</strong>
+          </div>
+        </div>
+        <p id="temporal-link"></p>
+        <div class="split">
+          <div>
+            <h2>Route</h2>
+            <p id="route">No route yet.</p>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul id="resources"></ul>
+          </div>
+        </div>
+        <pre id="raw-state">{}</pre>
+      </section>
+    </main>
+
+    <script>
+      let activeLeadId = null;
+      let activeWorkflowId = null;
+      let pollTimer = null;
+
+      const form = document.querySelector("#lead-form");
+      const rawState = document.querySelector("#raw-state");
+
+      function formPayload() {
+        const data = new FormData(form);
+        return {
+          name: data.get("name"),
+          email: data.get("email"),
+          company: data.get("company"),
+          role: data.get("role"),
+          use_case: data.get("use_case"),
+          urgency: data.get("urgency"),
+          team_size: Number(data.get("team_size")),
+          api_activity_count: Number(data.get("api_activity_count")),
+          follow_up_delay_seconds: Number(data.get("follow_up_delay_seconds")),
+          cloud_interest: data.get("cloud_interest") === "on",
+          tutorial_completed: data.get("tutorial_completed") === "on",
+          force_flaky_enrichment: data.get("force_flaky_enrichment") === "on",
+        };
+      }
+
+      function render(state) {
+        document.querySelector("#workflow-id").textContent = activeWorkflowId || "none";
+        document.querySelector("#status").textContent = state.status || "unknown";
+        document.querySelector("#stage").textContent = state.stage || "unknown";
+        document.querySelector("#score").textContent = state.score ? state.score.score : 0;
+
+        const route = state.route;
+        document.querySelector("#route").textContent = route
+          ? `${route.owner} / ${route.priority}: ${route.next_action}`
+          : "No route yet.";
+
+        const resources = document.querySelector("#resources");
+        resources.replaceChildren();
+        for (const resource of state.resources || []) {
+          const item = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = resource.url;
+          link.target = "_blank";
+          link.rel = "noreferrer";
+          link.textContent = resource.title;
+          item.append(link, ` - ${resource.reason}`);
+          resources.append(item);
+        }
+
+        rawState.textContent = JSON.stringify(state, null, 2);
+      }
+
+      async function poll() {
+        if (!activeLeadId) return;
+        const response = await fetch(`/api/leads/${activeLeadId}`);
+        if (response.ok) {
+          render(await response.json());
+        }
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const response = await fetch("/api/leads", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(formPayload()),
+        });
+        const body = await response.json();
+        if (!response.ok) {
+          rawState.textContent = JSON.stringify(body, null, 2);
+          return;
+        }
+        activeLeadId = body.lead_id;
+        activeWorkflowId = body.workflow_id;
+        document.querySelector("#temporal-link").innerHTML =
+          `<a href="${body.temporal_web_url}" target="_blank" rel="noreferrer">Open in Temporal Web</a>`;
+        clearInterval(pollTimer);
+        pollTimer = setInterval(poll, 2000);
+        await poll();
+      });
+
+      for (const button of document.querySelectorAll("[data-signal]")) {
+        button.addEventListener("click", async () => {
+          if (!activeLeadId) return;
+          await fetch(`/api/leads/${activeLeadId}/signals`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              signal_type: button.dataset.signal,
+              notes: "Demo signal from interview UI",
+            }),
+          });
+          await poll();
+        });
+      }
+    </script>
+  </body>
+</html>
