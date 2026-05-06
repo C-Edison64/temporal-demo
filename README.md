@@ -4,6 +4,11 @@ Interview demo project for Temporal's Senior Technical Business Development Repr
 
 The product will model a developer lead journey as a Temporal Workflow: intake, enrichment, scoring, tailored resource recommendations, human follow-up, and routing.
 
+Interview prep docs:
+
+- [Demo script](DEMO_SCRIPT.md)
+- [Architecture diagram](docs/architecture.md)
+
 ## Local Setup
 
 Python dependencies are installed in the project virtual environment:
