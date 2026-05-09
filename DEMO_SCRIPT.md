@@ -229,3 +229,28 @@ The enrichment activity fails twice and then succeeds. Temporal retries it from 
 **How does this map to the role?**
 
 The role is about helping developers evaluate Temporal while qualifying real product intent. This demo shows both: I can explain the developer-facing technology and translate product signals into a GTM workflow.
+
+## Optional Learning Demo: Worker Restart
+
+Use this for your own practice. Do not make it part of the core live demo unless the interview has extra time.
+
+1. Start a lead with `follow_up_delay_seconds` set to `60`.
+2. Wait until the UI shows `waiting_for_signal`.
+3. Stop the Worker:
+
+   ```powershell
+   .\scripts\stop_worker.ps1
+   ```
+
+4. Click **Booked Meeting**. The Signal is accepted by Temporal, but the UI may not update until a Worker is online.
+5. Restart the Worker:
+
+   ```powershell
+   .\scripts\restart_worker.ps1
+   ```
+
+6. Refresh the lead state.
+
+Say:
+
+> This is the durable execution value in miniature. The Worker can disappear, but the Workflow history and pending Signal remain in Temporal. When the Worker returns, the process resumes without a custom recovery job.

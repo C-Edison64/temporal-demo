@@ -1,0 +1,141 @@
+# Temporal Learning Guide
+
+This project is meant to do two jobs:
+
+1. Teach the core Temporal mental model.
+2. Give you a crisp interview demo for a technical GTM role.
+
+Use this guide when studying the code. Use [DEMO_SCRIPT.md](../DEMO_SCRIPT.md) when practicing the live walkthrough.
+
+## What Temporal Changes
+
+Without Temporal, this developer lead journey would usually be spread across several pieces:
+
+- An API handler that writes lead state to a database.
+- A queue for enrichment/scoring jobs.
+- Retry logic around each external call.
+- Cron jobs for follow-ups.
+- Database status flags to remember what happened.
+- Webhook handlers for human or product events.
+- Custom admin tooling to understand why something failed.
+
+With Temporal, the long-running process is represented as one Workflow. The process can wait, retry, receive signals, and expose state without keeping an HTTP request open or inventing a custom state machine.
+
+## Concept Map
+
+| Temporal concept | Where it appears | What to learn |
+| --- | --- | --- |
+| Workflow | `app/workflows.py` | Durable orchestration: the lead journey is modeled as code. |
+| Activity | `app/activities.py` | Side effects and failure-prone work live outside Workflow code. |
+| Retry Policy | `RETRY_POLICY` in `app/workflows.py` | Temporal retries Activities instead of making the API own retry loops. |
+| Timer | `workflow.wait_condition(..., timeout=...)` | The Workflow can wait for human/product events without holding a process open. |
+| Signal | `record_signal` in `app/workflows.py` | External events mutate Workflow state and move the process forward. |
+| Query | `get_state` in `app/workflows.py` | The UI can inspect live Workflow state without duplicating process state. |
+| Worker | `app/worker.py` | Workers poll the task queue and execute Workflow/Activity code. |
+| Temporal Web | http://localhost:8233 | Visibility into execution history, retries, timers, and signals. |
+
+## Follow The Code Path
+
+1. The browser submits a lead to `POST /api/leads`.
+2. `app/api.py` creates a `LeadInput` and starts `LeadQualificationWorkflow`.
+3. `LeadQualificationWorkflow.run` stores state and calls `enrich_lead`.
+4. `enrich_lead` fails twice when `force_flaky_enrichment` is enabled.
+5. Temporal retries the Activity according to `RETRY_POLICY`.
+6. The Workflow calls scoring, resource recommendation, and routing Activities.
+7. The Workflow waits for a Signal using `workflow.wait_condition`.
+8. The UI calls `GET /api/leads/{lead_id}`, which sends a Workflow Query.
+9. Clicking a signal button calls `POST /api/leads/{lead_id}/signals`.
+10. The Workflow processes the Signal, re-scores the lead, and completes or routes it.
+
+## What To Watch In Temporal Web
+
+Open http://localhost:8233 and select the latest `lead-*` Workflow.
+
+Look for:
+
+- `WorkflowExecutionStarted`: one durable execution per lead.
+- `ActivityTaskScheduled`, `ActivityTaskStarted`, `ActivityTaskCompleted`: work delegated to the Worker.
+- Activity retry attempts in the Activity details and worker logs.
+- `TimerStarted`: the Workflow waiting for a follow-up window.
+- `WorkflowExecutionSignaled`: a human/product event entered the process.
+- `WorkflowExecutionCompleted`: the Workflow finished with a final state.
+
+## Practice Experiments
+
+### 1. Flaky Dependency
+
+Leave **Flaky enrichment retry demo** checked and start a lead.
+
+Observe:
+
+- The UI still progresses.
+- Worker logs show two failed enrichment attempts and one successful attempt.
+- The API never implements its own retry loop.
+
+### 2. Human-In-The-Loop
+
+Start a lead and click **Booked Meeting**.
+
+Observe:
+
+- The Workflow receives a Signal.
+- Score increases.
+- Route changes to `Account Executive + Solutions Architect`.
+- The Workflow completes as `qualified`.
+
+### 3. Timer-Based Follow-Up
+
+Start a lead and do not click a signal.
+
+Observe:
+
+- The Workflow waits.
+- A follow-up Activity fires after the configured delay.
+- After the follow-up windows are exhausted, the lead moves to nurture.
+
+### 4. Worker Restart Durability
+
+This is a practice-only demo because it is slower and riskier live.
+
+1. Start a lead with a longer follow-up delay, such as `60`.
+2. Wait until the UI shows `waiting_for_signal`.
+3. Stop the Worker:
+
+   ```powershell
+   .\scripts\stop_worker.ps1
+   ```
+
+4. Click **Booked Meeting** in the UI. The server accepts the Signal, but the UI may not update while the Worker is down because Queries require a Worker.
+5. Restart the Worker:
+
+   ```powershell
+   .\scripts\restart_worker.ps1
+   ```
+
+6. Refresh/query the lead.
+
+Observe:
+
+- The process resumes from the Workflow history.
+- The Signal is processed after the Worker comes back.
+- You did not write a recovery job.
+
+## How To Explain The Difference
+
+Use this contrast in the interview:
+
+> Without Temporal, I would need to build my own state machine, queue consumers, retry policy, timer scheduler, recovery logic, and audit trail. With Temporal, those concerns are part of the platform, so the application code can focus on the business process.
+
+Then point to the repo:
+
+- `app/workflows.py` is the business process.
+- `app/activities.py` is where unreliable external work belongs.
+- Temporal Web is the audit trail.
+- The UI is just a thin surface over a durable workflow.
+
+## Official Docs To Read Next
+
+- Python SDK guide: https://docs.temporal.io/develop/python
+- Error handling and Activity retries: https://docs.temporal.io/develop/python/best-practices/error-handling
+- Signals and Queries: https://docs.temporal.io/develop/python/workflows/message-passing
+- Timers: https://docs.temporal.io/develop/python/workflows/timers

@@ -8,6 +8,8 @@ Interview prep docs:
 
 - [Demo script](DEMO_SCRIPT.md)
 - [Architecture diagram](docs/architecture.md)
+- [Temporal learning guide](docs/learning-guide.md)
+- [Review notes](docs/review-notes.md)
 
 ## Local Setup
 
@@ -55,6 +57,12 @@ You can also start the full local stack in the background:
 
 Logs are written to `logs/`.
 
+Check whether the local demo is reachable:
+
+```powershell
+.\scripts\check_demo.ps1
+```
+
 ## Current Tooling
 
 - Git branch: `main`
@@ -74,6 +82,8 @@ The first vertical slice shows:
 - Signal buttons simulate developer reply, tutorial completion, Cloud signup, booked meeting, or not fit.
 - The status page queries live workflow state.
 - Temporal Web shows the durable execution history.
+
+For a deeper study path, use the [Temporal learning guide](docs/learning-guide.md). It explains what the demo would look like without Temporal and maps each Temporal concept to the source code.
 
 ## Quality Checks
 
